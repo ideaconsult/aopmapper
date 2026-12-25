@@ -1,4 +1,4 @@
-FROM node:24.14.1-slim AS pnpm-stage
+FROM node:24.19.0-slim AS pnpm-stage
 
 ENV PNPM_HOME="/pnpm"
 ENV PATH="$PNPM_HOME:$PATH"
@@ -7,5 +7,5 @@ COPY . /app
 WORKDIR /app
 RUN CI=true pnpm install && pnpm build
 
-FROM nginx:1.29.8
+FROM nginx:1.31.3
 COPY --from=pnpm-stage /app/dist /usr/share/nginx/html
