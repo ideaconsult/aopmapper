@@ -1,0 +1,79 @@
+/* The look shared by the app and the help pages, and with the AOPMapper curation app: ink on a
+   pale bench, white paper, one yellow marker. scripts/build-help.mjs puts this file into
+   public/help.html and public/mcp.html. */
+
+/* ── Fonts, served from here (SIL Open Font License) ── */
+@font-face {
+  font-family: 'Figtree Variable';
+  font-weight: 300 900;
+  font-display: swap;
+  src: url('/assets/fonts/figtree-latin-ext-wght-normal.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+20A0-20AB, U+20AD-20C0, U+2113;
+}
+@font-face {
+  font-family: 'Figtree Variable';
+  font-weight: 300 900;
+  font-display: swap;
+  src: url('/assets/fonts/figtree-latin-wght-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Source Serif 4 Variable';
+  font-weight: 200 900;
+  font-display: swap;
+  src: url('/assets/fonts/source-serif-4-latin-wght-normal.woff2') format('woff2');
+}
+
+/* ── Colours, and Bootstrap told to use them ────────── */
+:root {
+  --ink: #26255e;
+  --soft-ink: #5f6088;
+  --brand: #4f46e5;              /* from the logo */
+  --bench: #f0f1f8;
+  --paper: #fff;
+  --rule: #d6d7e8;
+  --marker: #ffe45e;
+  --yes: #0b7a55;
+  --no: #c23b22;
+  --serif: 'Source Serif 4 Variable', Georgia, serif;
+
+  --bs-body-font-family: 'Figtree Variable', system-ui, sans-serif;
+  --bs-body-color: var(--ink);
+  --bs-body-color-rgb: 38, 37, 94;
+  --bs-body-bg: var(--bench);
+  --bs-border-color: var(--rule);
+  --bs-secondary-color: var(--soft-ink);
+  --bs-link-color-rgb: 38, 37, 94;
+  --bs-link-hover-color-rgb: 79, 70, 229;
+  --bs-code-color: var(--ink);
+}
+body { line-height: 1.5; }
+a { text-underline-offset: 3px; }
+h1, h2, h3 { letter-spacing: -.015em; text-wrap: balance; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+code { background: var(--bench); border-radius: .3rem; padding: .1em .35em; }
+
+/* ── Header and footer ──────────────────────────────── */
+.aop-header {
+  background: var(--paper);
+  border-bottom: 2px solid var(--rule);
+  padding: .45rem 1.25rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .3rem 1.4rem;
+}
+.aop-header img, .aop-header svg { height: 34px; width: auto; display: block; }
+.aop-header nav { margin-left: auto; display: flex; flex-wrap: wrap; gap: .3rem 1.4rem; font-weight: 600; }
+.aop-header nav a { text-decoration: none; }
+.aop-header nav a:hover { text-decoration: underline; text-decoration-thickness: 2px; }
+.aop-footer {
+  border-top: 2px solid var(--rule);
+  padding: 1rem 1.25rem;
+  font-size: .875rem;
+  color: var(--soft-ink);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: .3rem 1.4rem;
+}

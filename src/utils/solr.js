@@ -8,7 +8,20 @@ export const FL =
   'attr_cell_term,biological_object_ids_ss,biological_process_ids_ss,' +
   'biological_action_ids_ss,biological_triple_ids_ss,biological_triple_size_d,' +
   'biological_organization_level_t,attr_assays,casrn_s,' +
-  'preferred_name_t,dsstox_id_s,jchem_inchi_key_s';
+  'preferred_name_t,dsstox_id_s,jchem_inchi_key_s,' +
+  // structured Methods2AOP assay fields (assay_technique / ke_assay docs)
+  'name_clean_t,attr_synonyms,ke_id_s,technique_id_s,ke_ids_ss,' +
+  'method_type_s,throughput_s,measured_endpoint_t,cell_types_ss,' +
+  'organ_tissue_ss,species_ss,guideline_s,ontology_iri_ss,evidence_ss,' +
+  'endpoint_direction_s,model_version_s,' +
+  // the KEC triple each ke_assay measures, carried on the assay doc itself
+  'kec_object_t,kec_object_id_s,kec_process_t,kec_process_id_s,kec_action_s,' +
+  // provenance shared by LLM-derived assay + KEC-triple docs (support = number of
+  // models that independently produced this record — a candidate signal, not
+  // curatorial confirmation; see guide.md)
+  'provenance_s,support_d,models_ss,' +
+  'attr_ke_assay_endpoint,attr_ke_assay_method,' +
+  'kec_models_ss,kec_llm_b,biological_triple_source_ss';
 
 const TIMEOUT_MS = 30_000;
 
@@ -70,6 +83,8 @@ export async function buildSolrParams(state) {
     'attr_organ_term', 'attr_cell_term',
     'molecular_initiating_event_ss', 'adverse_outcome_ss',
     'attr_assays', 'casrn_s', 'attr_applicability_taxonomy', 'doi_ss',
+    'method_type_s', 'guideline_s', 'throughput_s', 'endpoint_direction_s',
+    'species_ss', 'organ_tissue_ss', 'cell_types_ss', 'technique_id_s',
   ];
 
   for (const field of filterFields) {

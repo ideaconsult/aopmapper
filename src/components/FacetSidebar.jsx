@@ -1,4 +1,5 @@
-import { TYPE_LABELS, typeBadgeClass } from '../utils/aopLinks.js';
+import TypeBadge from './TypeBadge.jsx';
+import { TYPE_LABELS } from '../utils/aopLinks.js';
 
 /**
  * Shows Solr facet counts per type_s.
@@ -16,25 +17,23 @@ export default function FacetSidebar({ facets, activeTypes, onToggle }) {
         {Object.entries(facets)
           .sort((a, b) => b[1] - a[1])
           .map(([type, count]) => {
-            const label = TYPE_LABELS[type] || type;
             const active = activeTypes.includes(type);
-            const badgeCls = typeBadgeClass(type);
             return (
               <li key={type}>
                 <button
+                  type="button"
                   className={`facet-item ${active ? 'facet-item--active' : ''}`}
+                  aria-pressed={active}
                   onClick={() => onToggle(type)}
-                  title={`${active ? 'Remove' : 'Add'} filter: ${label}`}
+                  title={`${active ? 'Remove' : 'Add'} filter: ${TYPE_LABELS[type] || type}`}
                 >
-                  <span className={`type-badge ${badgeCls}`}>{label}</span>
+                  <TypeBadge type={type} />
                   <span className="facet-count">{count.toLocaleString()}</span>
                 </button>
               </li>
             );
           })}
-        <li className="facet-total">
-          <span className="text-muted small">{total.toLocaleString()} total</span>
-        </li>
+        <li className="facet-total">{total.toLocaleString()} total</li>
       </ul>
     </div>
   );

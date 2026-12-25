@@ -262,7 +262,7 @@ Start from a method you already use and find which pathways it informs:
 
 ## Data source
 
-All data is served live from the AOP-Wiki Solr index (snapshot **2026-04-01**), the same index used by the [AOP Mapper UI](https://aop.adma.ai). The index includes KEC (Key Event Component) enrichment: biological object, process, and action annotations extracted by LLM from KE descriptions, extending the curator-entered annotations in AOP-Wiki.
+All data is served live from the AOP-Wiki Solr index (snapshot **2026-07-01**), the same index used by the [AOP Mapper UI](https://aop.adma.ai). The index includes two LLM-extracted layers, both traceable to the models that produced them: KEC (Key Event Component) enrichment — biological object, process, and action annotations extracted from KE descriptions — extending the curator-entered annotations in AOP-Wiki; and structured Methods2AOP assay records — per-technique and per-Key-Event measurement metadata (method type, endpoint, species, guideline, verbatim evidence) — extracted from the free-text measurement methodology field and consolidated across models. Neither layer is curator-verified; treat model agreement as a plausibility signal, not confirmation.
 
 Source: [AOP-Wiki](https://aopwiki.org) · [AOP-Wiki downloads](https://aopwiki.org/downloads)
 

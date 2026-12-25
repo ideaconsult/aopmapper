@@ -8,7 +8,7 @@ date: Last Modified
 container_type: container
 logoUri: "/assets/img/logo-aopmapper.svg"
 logoHref: "/aop"
-aop_version: "2026-04-01"
+aop_version: "2026-07-01"
 ---
 
 # AOP Mapper User Guide
@@ -29,9 +29,9 @@ Search state is fully encoded in the browser URL, so any query can be bookmarked
 
 ## Search Form
 
-The search form at the top of the page is organised in four rows.
+The search form at the top of the page has the main search, the result types, and the filters, which are folded until you open **Filters**.
 
-### Row 1 — Free text, ID, and graph traversal
+### Free text, ID, and graph traversal
 
 | Field | Description |
 |---|---|
@@ -39,11 +39,12 @@ The search form at the top of the page is organised in four rows.
 | **ID** | Exact AOP-Wiki object identifier, e.g. `AOP144`, `KE1696`, `KER1`. Matched against the `id` field. Can be combined with free text. |
 | **Graph Traversal** | Extends the result set by traversing the AOP network. See [Graph Traversal Options](#graph-traversal-options) below. |
 | **AOP Wiki Search** | Executes the search with all current form values. |
-| **💬** | Opens the feedback form. |
 
-### Row 2 — Key Event filters
+### Filters
 
-All fields in this row use autocomplete: type at least two characters to see suggestions, then select from the dropdown. Selecting a value adds it as a filter (`AND` clause) to the query.
+Click **Filters** to open them. All of them use autocomplete: type at least two characters to see suggestions, then select from the dropdown. Each value is added as a filter (`AND` clause) to the next search. The filters in use are listed in yellow under the form, also when the filters are folded; click × to remove one, then search again.
+
+#### Key Event
 
 | Field | Solr field | Description |
 |---|---|---|
@@ -54,28 +55,42 @@ All fields in this row use autocomplete: type at least two characters to see sug
 | **Organ** | `attr_organ_term` | Organ or tissue to which the KE applies (e.g. *liver*, *lung*). |
 | **Cell** | `attr_cell_term` | Cell type associated with the KE (e.g. *hepatocyte*, *macrophage*). |
 
-### Row 3 — Additional filters
+#### Pathway, chemical, publication
 
 | Field | Solr field | Description |
 |---|---|---|
 | **Applicability taxonomy** | `attr_applicability_taxonomy` | Species or taxon applicability (e.g. *human*, *rat*, *zebrafish*). |
 | **MIE** | `molecular_initiating_event_ss` | Filter AOPs by a specific Molecular Initiating Event. Type a KE title or ID (e.g. `KE1495`). |
 | **Adverse Outcomes** | `adverse_outcome_ss` | Filter AOPs by a specific Adverse Outcome. Type a KE title or ID (e.g. `KE1458`). |
-| **Measurement Methodology** | `attr_assays` | Assay or measurement method associated with a key event (e.g. `DAPI`, `ELISA`). |
 | **Chemical name/CAS RN** | `casrn_s` | Chemical name or CAS registry number of a stressor (e.g. `134098-61-6`). |
 | **DOI** | `doi_ss` | Filter to items citing a specific publication by DOI (e.g. `10.3389/ftox.2021.653386`). |
 
-### Row 4 — Result types
+#### Assay
 
-Checkboxes to restrict results to one or more object types. **All** selects every type; **None** clears all.
+| Field | Solr field | Description |
+|---|---|---|
+| **Measurement Methodology** | `attr_assays` | Assay or measurement method associated with a key event (e.g. `DAPI`, `ELISA`). |
+| **Technique** | `technique_id_s` | One consolidated measurement method, used across many Key Events (e.g. *ELISA*). |
+| **Method Type** | `method_type_s` | How the assay was performed: `in_vitro`, `in_vivo`, `ex_vivo`, or `in_silico`. |
+| **Guideline** | `guideline_s` | Formal test guideline the assay follows, if any (e.g. `OECD TG 487`). |
+| **Throughput** | `throughput_s` | Throughput of the assay (e.g. *medium*). |
+| **Endpoint Direction** | `endpoint_direction_s` | Direction of change that is measured (e.g. *increase*). |
+| **Species** | `species_ss` | Species the assay is done in or on (e.g. *human*). |
+| **Organ/Tissue** | `organ_tissue_ss` | Organ or tissue used in the assay (e.g. *lung*). |
+| **Cell Types** | `cell_types_ss` | Cell types used in the assay (e.g. *macrophages*). |
 
-| Checkbox | `type_s` value | Description |
+### Result types
+
+Click a type to switch it on or off, and so restrict results to one or more object types. **All** selects every type; **None** clears all.
+
+| Type | `type_s` value | Description |
 |---|---|---|
 | AOP | `aop` | Adverse Outcome Pathway |
 | KE | `key_event` | Key Event (includes MIEs and AOs) |
 | Chemical | `chemical` | Chemical entity |
 | Stressor | `stressor` | Stressor (physical or chemical agent) |
-| Assay | `assay` | Measurement methodology extracted from KE descriptions |
+| Assay Technique | `assay_technique` | One consolidated measurement method (e.g. *ELISA*), which may be used across many Key Events |
+| KE Assay | `ke_assay` | One specific measurement of a Key Event by a technique — endpoint, direction, species, evidence |
 | Bio process | `biological_process` | Biological process component |
 | Bio object | `biological_object` | Biological object component |
 | Bio action | `biological_action` | Biological action component |
@@ -97,14 +112,14 @@ The **Graph Traversal** dropdown controls whether and how the query result set i
 | `Downstream -1 to -5` | Downstream | Expands results up to N steps downstream (`downstream_ss` links). |
 | `Downstream (ALL)` | Downstream | Expands results to all downstream nodes (no depth limit). |
 | `AOP graph` | Both | Returns all KEs, MIEs, AOs, and stressors linked to matching AOPs via a multi-directional join. Useful for retrieving the full content of one or more AOPs. |
-| `AOP extended` | Both | As `AOP graph` plus a depth-1 graph traversal, adding bio event triples, assays, and chemicals associated with those KEs. |
+| `AOP extended` | Both | As `AOP graph` plus a depth-1 graph traversal, adding bio event triples, assay techniques and their KE measurements, and chemicals associated with those KEs. |
 | `MIE by AOP` | — | Returns the MIEs of matching AOPs. |
 | `AO by AOP` | — | Returns the Adverse Outcomes of matching AOPs. |
 | `KE by AOP` | — | Returns all Key Events of matching AOPs. |
 | `Stressors by AOP` | — | Returns the stressors of matching AOPs. |
 | `Similarity` | — | Returns the 10 most chemically similar documents to the query compound using a molecular fingerprint vector index. Requires the query to resolve to a compound with a stored fingerprint. |
 
-**Tip:** Combine `ID = AOP144` with `Graph = AOP graph` to retrieve the complete pathway for AOP144. Add `Graph = AOP extended` to also see its associated assays and chemicals.
+**Tip:** Combine `ID = AOP144` with `Graph = AOP graph` to retrieve the complete pathway for AOP144. Add `Graph = AOP extended` to also see its associated assay techniques/measurements and chemicals.
 
 ---
 
@@ -117,11 +132,12 @@ The default tab shows a paginated results table.
 - **Columns** — table columns are auto-hidden when empty. Use the **Columns** button to toggle visibility.
 - **Sort** — click any column header to sort; click again to reverse.
 - **Pagination** — select 10, 25, or 50 rows per page.
-- **Row click** — opens the **Detail Panel** on the right (see below).
+- **Row click** — opens the **Detail Panel** on the right (see below). On a narrow screen it opens over the page.
+- **Long lists** — a cell with many references or links scrolls.
 
 ### Facet Sidebar
 
-When results contain mixed object types, a facet sidebar appears on the left showing the count for each `type_s`. Click a type to toggle it in the active type filter. This is equivalent to checking/unchecking the corresponding **Result type** checkbox.
+When results contain mixed object types, a facet sidebar appears on the left (above the table on a phone) showing the count for each `type_s`. Click a type to toggle it in the active type filter. This is equivalent to checking/unchecking the corresponding **Result type** checkbox.
 
 ### Detail Panel
 
@@ -131,11 +147,24 @@ Clicking a result row opens a detail panel showing all available metadata for th
 - Biological organisation level, organ, cell type
 - Upstream and downstream linked IDs — each with a 🔍 button to re-run the search for that ID
 - MIEs and Adverse Outcomes (for AOPs)
-- Associated assays
+- Associated assay names (`attr_assays`), plus their endpoints and method types on the KE itself
+- For an **Assay Technique**: consolidated name, synonyms, method type, throughput, ontology terms, and the Key Events it measures
+- For a **KE assay**: measured endpoint, direction, species, cell types, organ/tissue, guideline, ontology terms, and the verbatim source-text evidence it was extracted from
 - Chemical name and CAS RN (for chemicals)
 - DOI references as clickable `https://doi.org/…` links
 - OECD status and project
 - Point of contact
+
+### Extracted vs curated content
+
+Assay records and some biological-event triples in this index are produced by large
+language models reading the AOP-Wiki text — they are not curated AOP-Wiki content.
+Where a record carries a **Provenance**, **Model support**, or **Extracted by** field,
+those describe how many independent models produced the same record and which ones —
+agreement is a signal of plausibility, not curatorial confirmation. Treat these fields
+as you would any automatically extracted candidate: useful for discovery, not a
+substitute for the underlying evidence, which is why `ke_assay` records also carry the
+verbatim text span(s) they were extracted from.
 
 ---
 
@@ -145,16 +174,24 @@ Switching to this tab renders a force-directed network graph of the current resu
 
 ### Node colours by type
 
+The same colours mark the type in the results table, the facets and the detail panel.
+
 | Colour | Type |
 |---|---|
-| Blue | AOP |
-| Amber | KE (intermediate) |
-| Cyan | KE root (no upstream KE — likely MIE in context) |
-| Orange | KE leaf (no downstream KE — likely AO in context) |
+| Periwinkle | AOP |
+| Yellow | KE |
+| Turquoise | KE that is a Molecular Initiating Event (graph only) |
+| Coral | KE that is an Adverse Outcome (graph only) |
 | Green | Stressor |
 | Pink | Chemical |
-| Purple | Assay |
-| Slate | Bio event triple |
+| Light purple | Assay Technique |
+| Purple | KE Assay |
+| Grey-blue | Bio event triple |
+| Blue | Bio process |
+| Pale blue | Bio object |
+| Magenta | Bio action |
+| Tan | Taxonomy |
+| Light grey | KER |
 
 ### Interactions
 
@@ -172,7 +209,7 @@ The **Download CSV** button exports all result documents as a CSV file. Multi-va
 
 ## Example Queries Tab
 
-Click any tag to load a pre-built example into the search form. Then click **AOP Wiki Search** to run it. Examples cover common use cases including AOP graph retrieval, nanotoxicology stressor queries, assay-to-pathway mapping, OECD status filtering, and literature DOI searches.
+Click any example to run it; it also fills in the search form. The same examples are shown when you open AOP Mapper without a search. Examples cover common use cases including AOP graph retrieval, nanotoxicology stressor queries, assay-to-pathway mapping, in-vitro/OECD-guideline assay filtering, OECD status filtering, and literature DOI searches.
 
 ---
 
@@ -205,6 +242,8 @@ Every search is fully encoded in the browser URL. You can share or bookmark any 
 | Full pathway for a known AOP | ID = `AOP144`, Graph = `AOP graph`, types = AOP + KE |
 | All KEs for a nano stressor | Free text = `nano*`, Graph = `Downstream (ALL)`, types = KE + Stressor |
 | Which AOPs use a specific assay | Measurement Methodology = `DAPI`, Graph = `Upstream (ALL)`, types = KE + AOP |
+| Which KEs have an in vitro assay | Method Type = `in_vitro`, types = KE + KE Assay |
+| Which KEs have an OECD-guideline assay | Guideline = an OECD TG value, types = KE + KE Assay |
 | AOPs endorsed by OECD | Free text = `oecd_status_t:(WPHA/WNT Endorsed)`, types = AOP |
 | AOPs citing a specific paper | DOI = `10.3389/ftox.2021.653386` |
 | Full extended view of one AOP | ID = `AOP451`, Graph = `AOP extended`, all types selected |

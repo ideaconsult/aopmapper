@@ -1,4 +1,5 @@
 import AutocompleteInput from './AutocompleteInput.jsx';
+import TypeBadge from './TypeBadge.jsx';
 import { TYPE_LABELS } from '../utils/aopLinks.js';
 
 const GRAPH_OPTIONS = [
@@ -24,8 +25,52 @@ const GRAPH_OPTIONS = [
   { value: 'similarity',  label: 'Similarity' },
 ];
 
+// ── Filters ───────────────────────────────────────────────────────────────────
+// `field` is the Solr field the filter is ANDed on. The rest goes to AutocompleteInput:
+// suggestions from the values of a field (facetField), or from documents (labelField, codeField, fq).
+const FILTER_GROUPS = [
+  {
+    title: 'Key Event',
+    filters: [
+      { field: 'biological_object_ids_ss',       label: 'Biological Object',       labelField: 'name_t', codeField: 'id', fq: 'type_s:(biological_object)' },
+      { field: 'biological_process_ids_ss',      label: 'Biological Process',      labelField: 'name_t', codeField: 'id', fq: 'type_s:(biological_process)' },
+      { field: 'biological_action_ids_ss',       label: 'Biological Action',       labelField: 'name_t', codeField: 'id', fq: 'type_s:(biological_action)' },
+      { field: 'biological_organization_level_t', label: 'Biological Organisation', facetField: 'biological_organization_level_t' },
+      { field: 'attr_organ_term',                label: 'Organ',                   facetField: 'attr_organ_term' },
+      { field: 'attr_cell_term',                 label: 'Cell',                    facetField: 'attr_cell_term' },
+    ],
+  },
+  {
+    title: 'Pathway, chemical, publication',
+    filters: [
+      { field: 'attr_applicability_taxonomy',    label: 'Applicability taxonomy',  placeholder: 'e.g., human', labelField: 'attr_applicability_taxonomy', fq: 'type_s:aop' },
+      { field: 'molecular_initiating_event_ss',  label: 'MIE',                     placeholder: 'e.g. KE1495', labelField: 'title_t', codeField: 'id', fq: 'type_s:key_event AND MIE_ss:*' },
+      { field: 'adverse_outcome_ss',             label: 'Adverse Outcomes',        placeholder: 'e.g. KE1458', labelField: 'title_t', codeField: 'id', fq: 'type_s:(key_event aop) AND adverse_outcome_ss:*' },
+      { field: 'casrn_s',                        label: 'Chemical name/CAS RN',    placeholder: 'e.g., 134098-61-6', labelField: 'preferred_name_t', codeField: 'casrn_s', fq: 'type_s:chemical' },
+      { field: 'doi_ss',                         label: 'DOI',                     placeholder: 'e.g. 10.3389/ftox.2021.653386', facetField: 'doi_ss' },
+    ],
+  },
+  {
+    title: 'Assay',
+    filters: [
+      { field: 'attr_assays',                    label: 'Measurement Methodology', placeholder: 'e.g., DAPI', labelField: 'name_t', fq: 'type_s:ke_assay' },
+      // the technique itself: one consolidated method, used across many Key Events
+      { field: 'technique_id_s',                 label: 'Technique',               placeholder: 'e.g., ELISA', labelField: 'name_t', codeField: 'id', fq: 'type_s:assay_technique' },
+      { field: 'method_type_s',                  label: 'Method Type',             placeholder: 'e.g., in_vitro', facetField: 'method_type_s' },
+      { field: 'guideline_s',                    label: 'Guideline',               placeholder: 'e.g., OECD TG 487', facetField: 'guideline_s' },
+      { field: 'throughput_s',                   label: 'Throughput',              placeholder: 'e.g., medium', facetField: 'throughput_s' },
+      { field: 'endpoint_direction_s',           label: 'Endpoint Direction',      placeholder: 'e.g., increase', facetField: 'endpoint_direction_s' },
+      { field: 'species_ss',                     label: 'Species',                 placeholder: 'e.g., human', facetField: 'species_ss' },
+      { field: 'organ_tissue_ss',                label: 'Organ/Tissue',            placeholder: 'e.g., lung', facetField: 'organ_tissue_ss' },
+      { field: 'cell_types_ss',                  label: 'Cell Types',              placeholder: 'e.g., macrophages', facetField: 'cell_types_ss' },
+    ],
+  },
+];
+const FILTER_LABELS = Object.fromEntries(FILTER_GROUPS.flatMap(g => g.filters.map(f => [f.field, f.label])));
+
 export default function SearchForm({ state, onChange, onSubmit }) {
   const { q, fieldId, graph, types, filters } = state;
+  const active = Object.entries(filters).filter(([, v]) => v);
 
   function setFilter(field, val) {
     onChange({ filters: { ...filters, [field]: val } });
@@ -38,22 +83,13 @@ export default function SearchForm({ state, onChange, onSubmit }) {
     onChange({ types: next });
   }
 
-  function selectAllTypes() {
-    onChange({ types: Object.keys(TYPE_LABELS) });
-  }
-
-  function clearAllTypes() {
-    onChange({ types: [] });
-  }
-
   return (
     <form
       className="aop-search-form"
       onSubmit={e => { e.preventDefault(); onSubmit(); }}
     >
-      {/* Row 1 */}
-      <div className="mb-3 row align-items-end g-2">
-        <div className="col-md-5">
+      <div className="search-main">
+        <div>
           <label htmlFor="q" className="form-label">Free text search</label>
           <input
             type="text"
@@ -64,7 +100,7 @@ export default function SearchForm({ state, onChange, onSubmit }) {
             onChange={e => onChange({ q: e.target.value })}
           />
         </div>
-        <div className="col-md-2">
+        <div>
           <label htmlFor="fieldId" className="form-label"
             title="AOP Wiki identifier e.g. AOP144, KE1696, KER1">ID</label>
           <input
@@ -76,7 +112,7 @@ export default function SearchForm({ state, onChange, onSubmit }) {
             onChange={e => onChange({ fieldId: e.target.value })}
           />
         </div>
-        <div className="col-md-2">
+        <div>
           <label htmlFor="graph" className="form-label">Graph Traversal</label>
           <select
             id="graph"
@@ -89,127 +125,56 @@ export default function SearchForm({ state, onChange, onSubmit }) {
             ))}
           </select>
         </div>
-        <div className="col-md-3 d-flex align-items-end gap-2">
-          <button type="submit" className="btn btn-aop">
-            <i className="fa fa-search me-1" />AOP Wiki Search
-          </button>
-          <a
-            href="https://forms.gle/h6xwjhzeqshjh53p7"
-            target="_blank" rel="noreferrer"
-            title="Feedback"
-            style={{ color: 'var(--aop-primary)', fontSize: '1.2rem' }}
-          >
-            <i className="fa fa-comment" />
-          </a>
-        </div>
+        <button type="submit" className="btn btn-aop">AOP Wiki Search</button>
       </div>
 
-      {/* Row 2: KE filters */}
-      <div className="mb-3 row g-2" title="Key event filters">
-        <div className="col-md-2">
-          <AutocompleteInput id="field_bio_obj" name="field_bio_obj" label="Biological Object"
-            placeholder="type for suggestions"
-            value={filters.biological_object_ids_ss || ''} onChange={v => setFilter('biological_object_ids_ss', v)}
-            mode="doc" labelField="name_t" codeField="id" fq="type_s:(biological_object)" />
-        </div>
-        <div className="col-md-2">
-          <AutocompleteInput id="field_bio_proc" name="field_bio_proc" label="Biological Process"
-            placeholder="type for suggestions"
-            value={filters.biological_process_ids_ss || ''} onChange={v => setFilter('biological_process_ids_ss', v)}
-            mode="doc" labelField="name_t" codeField="id" fq="type_s:(biological_process)" />
-        </div>
-        <div className="col-md-2">
-          <AutocompleteInput id="field_bio_act" name="field_bio_act" label="Biological Action"
-            placeholder="type for suggestions"
-            value={filters.biological_action_ids_ss || ''} onChange={v => setFilter('biological_action_ids_ss', v)}
-            mode="doc" labelField="name_t" codeField="id" fq="type_s:(biological_action)" />
-        </div>
-        <div className="col-md-2">
-          <AutocompleteInput id="field_bio_org" name="field_bio_org" label="Biological Organisation"
-            placeholder="type for suggestions"
-            value={filters.biological_organization_level_t || ''} onChange={v => setFilter('biological_organization_level_t', v)}
-            mode="facet" facetField="biological_organization_level_t" />
-        </div>
-        <div className="col-md-2">
-          <AutocompleteInput id="field_organ" name="field_organ" label="Organ"
-            placeholder="type for suggestions"
-            value={filters.attr_organ_term || ''} onChange={v => setFilter('attr_organ_term', v)}
-            mode="facet" facetField="attr_organ_term" />
-        </div>
-        <div className="col-md-2">
-          <AutocompleteInput id="field_cell" name="field_cell" label="Cell"
-            placeholder="type for suggestions"
-            value={filters.attr_cell_term || ''} onChange={v => setFilter('attr_cell_term', v)}
-            mode="facet" facetField="attr_cell_term" />
-        </div>
-      </div>
-
-      {/* Row 3: more filters */}
-      <div className="mb-3 row g-2">
-        <div className="col-md-2">
-          <AutocompleteInput id="field_taxonomy" name="field_taxonomy" label="Applicability taxonomy"
-            placeholder="e.g., human"
-            value={filters.attr_applicability_taxonomy || ''} onChange={v => setFilter('attr_applicability_taxonomy', v)}
-            mode="doc" labelField="attr_applicability_taxonomy" fq="type_s:aop" />
-        </div>
-        <div className="col-md-2">
-          <AutocompleteInput id="field_mie" name="field_mie" label="MIE"
-            placeholder="e.g. KE1495"
-            value={filters.molecular_initiating_event_ss || ''} onChange={v => setFilter('molecular_initiating_event_ss', v)}
-            mode="doc" labelField="title_t" codeField="id" fq="type_s:key_event AND MIE_ss:*" />
-        </div>
-        <div className="col-md-2">
-          <AutocompleteInput id="field_ao" name="field_ao" label="Adverse Outcomes"
-            placeholder="e.g. KE1458"
-            value={filters.adverse_outcome_ss || ''} onChange={v => setFilter('adverse_outcome_ss', v)}
-            mode="doc" labelField="title_t" codeField="id" fq="type_s:(key_event aop) AND adverse_outcome_ss:*" />
-        </div>
-        <div className="col-md-2">
-          <AutocompleteInput id="field_assay" name="field_assay" label="Measurement Methodology"
-            placeholder="e.g., DAPI"
-            value={filters.attr_assays || ''} onChange={v => setFilter('attr_assays', v)}
-            mode="doc" labelField="name_t" fq="type_s:assay" />
-        </div>
-        <div className="col-md-2">
-          <AutocompleteInput id="field_cas" name="field_cas" label="Chemical name/CAS RN"
-            placeholder="e.g., 134098-61-6"
-            value={filters.casrn_s || ''} onChange={v => setFilter('casrn_s', v)}
-            mode="doc" labelField="preferred_name_t" codeField="casrn_s" fq="type_s:chemical" />
-        </div>
-        <div className="col-md-2">
-          <AutocompleteInput id="field_doi" name="field_doi" label="DOI"
-            placeholder="e.g. 10.3389/ftox.2021.653386"
-            value={filters.doi_ss || ''} onChange={v => setFilter('doi_ss', v)}
-            mode="facet" facetField="doi_ss" />
-        </div>
-      </div>
-
-      {/* Row 4: result types */}
-      <div className="mb-0 row align-items-center g-2">
-        <div className="col-auto">
-          <span className="form-label mb-0 fw-semibold">Result types</span>
-        </div>
-        {Object.entries(TYPE_LABELS).map(([value, label]) => (
-          <div key={value} className="col-auto">
-            <div className="form-check form-check-inline mb-0">
-              <input
-                className="form-check-input"
-                type="checkbox"
-                id={`type_${value}`}
-                checked={types.includes(value)}
-                onChange={() => toggleType(value)}
-              />
-              <label className="form-check-label" htmlFor={`type_${value}`}>{label}</label>
-            </div>
-          </div>
+      <fieldset className="types">
+        <legend>Result types</legend>
+        {Object.keys(TYPE_LABELS).map(value => (
+          <label key={value} className="chip">
+            <input
+              type="checkbox"
+              id={`type_${value}`}
+              checked={types.includes(value)}
+              onChange={() => toggleType(value)}
+            />
+            <TypeBadge type={value} />
+          </label>
         ))}
-        <div className="col-auto ms-2 d-flex gap-1">
-          <button type="button" className="btn btn-sm btn-outline-secondary py-0"
-            onClick={selectAllTypes}>All</button>
-          <button type="button" className="btn btn-sm btn-outline-secondary py-0"
-            onClick={clearAllTypes}>None</button>
+        <button type="button" className="btn-plain" onClick={() => onChange({ types: Object.keys(TYPE_LABELS) })}>All</button>
+        <button type="button" className="btn-plain" onClick={() => onChange({ types: [] })}>None</button>
+      </fieldset>
+
+      <details className="filters">
+        <summary>Filters{active.length > 0 && ` (${active.length} in use)`}</summary>
+        <div className="filter-groups">
+          {FILTER_GROUPS.map(g => (
+            <section key={g.title}>
+              <h2>{g.title}</h2>
+              <div>
+                {g.filters.map(({ field, placeholder = 'type for suggestions', ...rest }) => (
+                  <AutocompleteInput key={field} id={`field_${field}`} name={`field_${field}`}
+                    placeholder={placeholder} mode={rest.facetField ? 'facet' : 'doc'} {...rest}
+                    value={filters[field] || ''} onChange={v => setFilter(field, v)} />
+                ))}
+              </div>
+            </section>
+          ))}
         </div>
-      </div>
+      </details>
+
+      {/* always in sight, also when the filters are folded */}
+      {active.length > 0 && (
+        <div className="active-filters">
+          {active.map(([field, v]) => (
+            <span key={field} className="chip">
+              {FILTER_LABELS[field] || field}: {v}
+              <button type="button" aria-label={`Remove the filter ${FILTER_LABELS[field] || field}`}
+                onClick={() => setFilter(field, '')}>×</button>
+            </span>
+          ))}
+        </div>
+      )}
     </form>
   );
 }

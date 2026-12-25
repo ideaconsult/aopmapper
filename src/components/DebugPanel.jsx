@@ -27,14 +27,13 @@ export default function DebugPanel({ solrParams }) {
 
   return (
     <div>
-      <div className="d-flex justify-content-between align-items-center mb-2">
-        <h2 className="h5 mb-0">Debug Info</h2>
-        <button className="btn btn-sm btn-outline-secondary" onClick={copy}>
-          <i className="fa-regular fa-copy me-1" />
+      <div className="toolbar">
+        <h2>Debug Info</h2>
+        <button type="button" className="btn btn-sm" onClick={copy}>
           {copied ? 'Copied!' : 'Copy'}
         </button>
       </div>
-      <p className="text-muted small mb-2">
+      <p className="soft mb-2">
         Equivalent Python code for the last executed query:
       </p>
       <pre className="debug-pre">{code}</pre>

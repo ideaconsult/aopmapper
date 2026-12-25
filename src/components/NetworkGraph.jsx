@@ -1,21 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
+import { TYPE_COLORS } from '../utils/aopLinks.js';
 import { buildCsvUrl, GRAPH_NODE_CAP } from '../utils/solr.js';
 
 // ── Colour palette ────────────────────────────────────────────────────────────
 const GROUP_COLORS = {
-  aop:                    '#97C2FC',
-  key_event:              '#FFC107',
-  ke_mie:                 '#00BCD4',   // Molecular Initiating Event
-  ke_ao:                  '#FF5722',   // Adverse Outcome
-  key_event_relationship: '#b0b8c1',
-  stressor:               '#8BC34A',
-  chemical:               '#F8BBD0',
-  assay:                  '#CE93D8',
-  bio_event_triple:       '#819ea5',
-  biological_process:     '#0cc6f4',
-  biological_action:      '#f312f3',
-  biological_object:      '#a9e3f2',
-  default:                '#cccccc',
+  ...TYPE_COLORS,
+  ke_mie:                 '#7fe0d0',   // Molecular Initiating Event
+  ke_ao:                  '#f58a70',   // Adverse Outcome
 };
 
 const GROUP_LABELS = {
@@ -26,7 +17,8 @@ const GROUP_LABELS = {
   key_event_relationship: 'Key Event Relationship',
   stressor:               'Stressor',
   chemical:               'Chemical',
-  assay:                  'Assay',
+  assay_technique:        'Assay Technique',
+  ke_assay:               'KE Assay',
   bio_event_triple:       'Bio Event Triple',
   biological_process:     'Biological Process',
   biological_action:      'Biological Action',
@@ -37,6 +29,14 @@ const LAYOUTS = [
   { key: 'force',        label: 'Force-directed' },
   { key: 'hierarchical', label: 'Hierarchical' },
 ];
+
+const INK = '#26255e';
+
+function nodeColor(group) {
+  const background = GROUP_COLORS[group] || GROUP_COLORS.default;
+  const chosen = { background, border: INK };
+  return { background, border: 'rgba(38, 37, 94, .35)', highlight: chosen, hover: chosen };
+}
 
 function getNodeShape(type) {
   switch (type) {
@@ -52,8 +52,13 @@ function getNodeShape(type) {
       return { shape: 'diamond' };
     case 'aop':
       return { shape: 'box', margin: 5, shapeProperties: { borderRadius: 10 } };
-    case 'assay':
+    // assay_technique is the consolidated node (one per technique, possibly used
+    // across many KEs) — square, to read as the "hub". ke_assay is the per-KE
+    // measurement — a small dot, since there can be several per KE.
+    case 'assay_technique':
       return { shape: 'box', margin: 5, shapeProperties: { borderRadius: 2 } };
+    case 'ke_assay':
+      return { shape: 'dot', size: 6 };
     default:
       return { shape: 'ellipse' };
   }
@@ -104,15 +109,12 @@ function buildGraphData(docs, showKer) {
     if (seenNodes.has(doc.id)) return;
 
     let group = doc.type_s || 'default';
-    let color = GROUP_COLORS[group] || GROUP_COLORS.default;
 
     if (group === 'key_event') {
       if (mieIds.has(doc.id)) {
         group = 'ke_mie';
-        color = GROUP_COLORS.ke_mie;
       } else if (aoIds.has(doc.id)) {
         group = 'ke_ao';
-        color = GROUP_COLORS.ke_ao;
       }
     }
 
@@ -122,7 +124,7 @@ function buildGraphData(docs, showKer) {
       label: doc.id,
       group,
       title: tooltip ? `${doc.id}. ${tooltip}` : doc.id,
-      color,
+      color: nodeColor(group),
       ...getNodeShape(group),
       _doc: doc,
     });
@@ -178,7 +180,13 @@ function buildGraphData(docs, showKer) {
 function buildVisOptions(layout, physicsEnabled) {
   const hierarchical = layout === 'hierarchical';
   return {
+    nodes: {
+      font: { face: 'Figtree Variable, system-ui, sans-serif', color: INK, size: 15 },
+      borderWidth: 1.5,
+      borderWidthSelected: 3,
+    },
     edges: {
+      color: { color: '#a5a6c2', highlight: INK },
       smooth: hierarchical ? { type: 'cubicBezier', forceDirection: 'vertical' } : false,
       arrows: { to: { enabled: true, scaleFactor: 0.5 } },
     },
@@ -264,20 +272,18 @@ export default function NetworkGraph({ fullDocs, loading, error, onNodeClick }) 
   if (loading) {
     return (
       <div className="text-center py-4">
-        <div className="spinner-border text-primary me-2" />
+        <div className="spinner-border spinner-border-sm me-2" />
         Loading graph data…
       </div>
     );
   }
   if (error) {
     return (
-      <div className="alert alert-danger py-2 small">
-        <i className="fa fa-exclamation-triangle me-2" />{error}
-      </div>
+      <div className="alert py-2">{error}</div>
     );
   }
   if (!fullDocs?.length) {
-    return <p className="text-muted">Run a search first to see the network graph.</p>;
+    return <p className="soft">Run a search first to see the network graph.</p>;
   }
 
   const presentTypes = new Set(fullDocs.map(d => d.type_s));
@@ -289,20 +295,21 @@ export default function NetworkGraph({ fullDocs, loading, error, onNodeClick }) 
 
   return (
     <div>
-      <div className="d-flex flex-wrap align-items-center gap-3 mb-3">
-        <h2 className="h5 mb-0">Network View</h2>
+      <div className="toolbar">
+        <h2>Network View</h2>
 
         {csvUrl && (
-          <a href={csvUrl} download="aop_results.csv" className="btn btn-sm btn-outline-primary">
-            <i className="fa fa-download me-1" />Download CSV ({fullDocs.length})
+          <a href={csvUrl} download="aop_results.csv" className="btn btn-sm">
+            Download CSV ({fullDocs.length})
           </a>
         )}
 
-        <div className="btn-group btn-group-sm" role="group">
+        <div className="choice" role="group" aria-label="Layout">
           {LAYOUTS.map(l => (
             <button
               key={l.key}
-              className={`btn ${layout === l.key ? 'btn-primary' : 'btn-outline-secondary'}`}
+              type="button"
+              aria-pressed={layout === l.key}
               onClick={() => setLayout(l.key)}
             >
               {l.label}
@@ -313,34 +320,26 @@ export default function NetworkGraph({ fullDocs, loading, error, onNodeClick }) 
         <div className="form-check form-switch mb-0">
           <input className="form-check-input" type="checkbox" id="physics-toggle"
             checked={physics} onChange={togglePhysics} />
-          <label className="form-check-label small" htmlFor="physics-toggle">Physics</label>
+          <label className="form-check-label" htmlFor="physics-toggle">Physics</label>
         </div>
 
         <div className="form-check form-switch mb-0">
           <input className="form-check-input" type="checkbox" id="ker-toggle"
             checked={showKer} onChange={() => setShowKer(v => !v)} />
-          <label className="form-check-label small" htmlFor="ker-toggle">Show KERs</label>
+          <label className="form-check-label" htmlFor="ker-toggle">Show KERs</label>
         </div>
       </div>
 
       {truncated && (
-        <div className="alert alert-warning py-2 small mb-2">
-          <i className="fa fa-exclamation-triangle me-1" />
+        <div className="alert alert-warning py-2 mb-2">
           Graph limited to {GRAPH_NODE_CAP} nodes. Download CSV for the full result set.
         </div>
       )}
 
-      <div className="d-flex flex-wrap gap-2 mb-2" style={{ fontSize: '0.75rem' }}>
+      <div className="legend">
         {legendEntries.map(([k, label]) => (
-          <span key={k} className="d-flex align-items-center gap-1">
-            <span style={{
-              width: 12, height: 12,
-              background: GROUP_COLORS[k],
-              borderRadius: k === 'key_event_relationship' ? '2px' : '50%',
-              display: 'inline-block',
-              border: '1px solid #ccc',
-            }} />
-            {label}
+          <span key={k} className="type-badge">
+            <i className="dot" style={{ background: GROUP_COLORS[k] }} />{label}
           </span>
         ))}
       </div>

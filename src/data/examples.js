@@ -102,9 +102,9 @@ const EXAMPLES = {
     q: 'DAPI',
     fieldId: '',
     graph: '0',
-    types: ['key_event', 'assay', 'bio_event_triple'],
+    types: ['key_event', 'assay_technique', 'ke_assay', 'bio_event_triple'],
     filters: {},
-  },  
+  },
   'liver-chem': {
     label: 'liver toxicity-related compounds',
     title: 'List all liver toxicity-related compounds in AopWiki',
@@ -193,11 +193,35 @@ const EXAMPLES = {
   'aop-dapi': {
     label: 'KE/AOP DAPI assay',
     title: 'Which KEs are measured with DAPI assay, and with which AOPs are they connected?',
-    q: 'measurement_methodology_t:DAPI',
+    q: '',
     fieldId: '',
     graph: '999',
-    types: ['key_event', 'aop', 'assay'],
-    filters: {},
+    types: ['key_event', 'aop', 'assay_technique', 'ke_assay'],
+    filters: {
+      attr_assays: 'DAPI',
+    },
+  },
+  'assay-in-vitro': {
+    label: 'In vitro assays',
+    title: 'Which Key Events have an in vitro assay?',
+    q: '',
+    fieldId: '',
+    graph: '0',
+    types: ['key_event', 'ke_assay'],
+    filters: {
+      method_type_s: 'in_vitro',
+    },
+  },
+  'assay-oecd-guideline': {
+    label: 'OECD guideline assays',
+    title: 'Which Key Events have an assay backed by an OECD Test Guideline?',
+    q: '',
+    fieldId: '',
+    graph: '0',
+    types: ['key_event', 'ke_assay'],
+    filters: {
+      guideline_s: 'OECD TG 487',
+    },
   },
   'neutrophils-dapi': {
     label: 'Neutrophils or DAPI',
@@ -242,7 +266,7 @@ const EXAMPLES = {
     q: 'id:AOP451',
     fieldId: '',
     graph: 'AOPextended',
-    types: ['aop', 'key_event', 'stressor', 'chemical', 'assay', 'bio_event_triple'],
+    types: ['aop', 'key_event', 'stressor', 'chemical', 'assay_technique', 'ke_assay', 'bio_event_triple'],
     filters: {},
   },
   'polyethylene': {

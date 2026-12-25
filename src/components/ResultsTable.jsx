@@ -1,5 +1,6 @@
-import { useState, useEffect, useCallback } from 'react';
-import { aopWikiUrl, typeBadgeClass, TYPE_LABELS } from '../utils/aopLinks.js';
+import { useState } from 'react';
+import TypeBadge from './TypeBadge.jsx';
+import { aopWikiUrl } from '../utils/aopLinks.js';
 
 const PAGE_SIZES = [10, 25, 50];
 
@@ -11,6 +12,10 @@ const ALL_COLUMNS = [
   { key: 'upstream_ss',   title: 'Upstream' },
   { key: 'downstream_ss', title: 'Downstream' },
   { key: 'doi_ss',        title: 'References' },
+  { key: 'technique_id_s', title: 'Technique' },
+  { key: 'measured_endpoint_t', title: 'Endpoint' },
+  { key: 'method_type_s', title: 'Method' },
+  { key: 'support_d',     title: 'Models' },
   { key: 'biological_object_ids_ss',  title: 'Bio object' },
   { key: 'biological_process_ids_ss', title: 'Bio process' },
   { key: 'biological_action_ids_ss',  title: 'Bio action' },
@@ -27,14 +32,13 @@ function hasData(rows, key) {
 function IdCell({ id, onSetId }) {
   const url = aopWikiUrl(id);
   return (
-    <span style={{ whiteSpace: 'nowrap' }}>
+    <span>
       {url
         ? <a href={url} target="_blank" rel="noreferrer">{id}</a>
         : id}
       {' '}
-      <a href="#" title={`Set ID filter to '${id}'`}
-        onClick={e => { e.preventDefault(); onSetId(id); }}
-        style={{ color: '#aaa', fontSize: '0.8em' }}>
+      <a href="#" className="set-id" title={`Set ID filter to '${id}'`} aria-label={`Set ID filter to '${id}'`}
+        onClick={e => { e.preventDefault(); onSetId(id); }}>
         <i className="fa fa-copy" />
       </a>
     </span>
@@ -69,14 +73,6 @@ function DoiCell({ data }) {
         </span>
       ))}
     </>
-  );
-}
-
-function TypeBadge({ type }) {
-  return (
-    <span className={`type-badge ${typeBadgeClass(type)}`}>
-      {TYPE_LABELS[type] || type}
-    </span>
   );
 }
 
@@ -134,21 +130,23 @@ export default function ResultsTable({
   return (
     <div>
       {/* Toolbar */}
-      <div className="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
-        <span className="text-muted small">
+      <div className="toolbar">
+        <h2 aria-live="polite">
           {loading
             ? <><span className="spinner-border spinner-border-sm me-1" />Loading…</>
             : `${total.toLocaleString()} result${total !== 1 ? 's' : ''}`}
-        </span>
+        </h2>
         <div className="d-flex align-items-center gap-2">
           {/* Column visibility toggle */}
           <div className="position-relative">
             <button
-              className="btn btn-sm btn-outline-secondary"
+              type="button"
+              className="btn btn-sm"
               onClick={() => setShowColToggle(s => !s)}
+              aria-expanded={showColToggle}
               title="Show/hide columns"
             >
-              <i className="fa fa-columns me-1" />Columns
+              Columns
             </button>
             {showColToggle && (
               <div className="col-toggle-dropdown">
@@ -166,8 +164,9 @@ export default function ResultsTable({
             )}
           </div>
 
-          <label className="small mb-0">Rows:</label>
+          <label htmlFor="page-size">Rows</label>
           <select
+            id="page-size"
             className="form-select form-select-sm"
             style={{ width: '75px' }}
             value={pageSize}
@@ -179,8 +178,7 @@ export default function ResultsTable({
       </div>
 
       {error && (
-        <div className="alert alert-danger py-2 small">
-          <i className="fa fa-exclamation-triangle me-2" />
+        <div className="alert py-2">
           <strong>Solr error:</strong> {error}
         </div>
       )}
@@ -194,7 +192,7 @@ export default function ResultsTable({
                   {col.title}
                   {sortField === col.key
                     ? <i className={`fa fa-sort-${sortDir === 'asc' ? 'up' : 'down'} ms-1`} />
-                    : <i className="fa fa-sort ms-1 text-muted" style={{ fontSize: '0.7em' }} />}
+                    : <i className="fa fa-sort ms-1" style={{ fontSize: '0.7em', opacity: 0.45 }} />}
                 </th>
               ))}
             </tr>
@@ -202,7 +200,7 @@ export default function ResultsTable({
           <tbody>
             {!loading && rows.length === 0 && (
               <tr>
-                <td colSpan={visibleCols.length} className="text-center text-muted py-4">
+                <td colSpan={visibleCols.length} className="text-center soft py-4">
                   No results found.
                 </td>
               </tr>
@@ -212,11 +210,10 @@ export default function ResultsTable({
                 key={row.id || i}
                 className={selectedId === row.id ? 'row-selected' : ''}
                 onClick={() => onRowClick && onRowClick(row)}
-                style={{ cursor: 'pointer' }}
               >
                 {visibleCols.map(col => (
                   <td key={col.key}>
-                    {renderCell(col, row, onSetFieldId)}
+                    <div className="cell">{renderCell(col, row, onSetFieldId)}</div>
                   </td>
                 ))}
               </tr>
@@ -227,7 +224,7 @@ export default function ResultsTable({
 
       {/* Pagination */}
       {totalPages > 1 && (
-        <nav className="mt-2" aria-label="Results pages">
+        <nav aria-label="Results pages">
           <ul className="pagination pagination-sm aop-pagination mb-0 flex-wrap">
             <li className={`page-item ${page === 0 ? 'disabled' : ''}`}>
               <button className="page-link" onClick={() => setPage(0)}>«</button>

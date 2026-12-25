@@ -1,24 +1,19 @@
 import EXAMPLES from '../data/examples.js';
 
-export default function ExampleQueries({ onLoad }) {
+export default function ExampleQueries({ onLoad, title = 'Example Queries' }) {
   return (
-    <div>
-      <h2 className="h5 mb-3">Example Queries</h2>
-      <p className="text-muted small mb-3">
-        Click an example to populate the search form, then click <strong>AOP Wiki Search</strong>.
-      </p>
-      <div className="d-flex flex-wrap gap-2">
+    <section className="examples">
+      <h2>{title}</h2>
+      <p className="soft mb-0">Click one to run it. It also fills in the search form, so you can go on from there.</p>
+      <ul>
         {Object.entries(EXAMPLES).map(([key, ex]) => (
-          <button
-            key={key}
-            className="btn btn-light example-btn"
-            title={ex.title}
-            onClick={() => onLoad(ex)}
-          >
-            {ex.label}
-          </button>
+          <li key={key}>
+            <button type="button" className="btn" title={ex.title} onClick={() => onLoad(ex)}>
+              {ex.label}
+            </button>
+          </li>
         ))}
-      </div>
-    </div>
+      </ul>
+    </section>
   );
 }

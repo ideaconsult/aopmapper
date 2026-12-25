@@ -5,110 +5,103 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AOP Mapper – User Guide</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/css/bootstrap.min.css" />
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-  <style>
-  :root {
-    --aop-primary:        #6366f1;
-    --aop-primary-border: #818cf8;
-    --aop-primary-hover:  #4f46e5;
-  }
-  body {
-    font-family: system-ui, -apple-system, sans-serif;
-    background: #f8f9fa;
-    color: #212529;
-  }
-  .aop-header {
-    background: #fff;
-    border-bottom: 1px solid #e5e7eb;
-    padding: 0.5rem 1.5rem;
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-    position: sticky;
-    top: 0;
-    z-index: 100;
-  }
-  .aop-header svg { height: 40px; width: auto; }
-  .aop-header h1 { font-size: 1.2rem; margin: 0; color: var(--aop-primary); }
-  .aop-header .back-link {
-    margin-left: auto;
-    font-size: 0.85rem;
-    color: var(--aop-primary);
-    text-decoration: none;
-    white-space: nowrap;
-  }
-  .aop-header .back-link:hover { color: var(--aop-primary-hover); }
-  .aop-header .nav-links { margin-left: auto; display: flex; gap: 1.5rem; }
-  .aop-header .nav-links a {
-    font-size: 0.85rem;
-    color: var(--aop-primary);
-    text-decoration: none;
-    white-space: nowrap;
-  }
-  .aop-header .nav-links a:hover { color: var(--aop-primary-hover); }
-  .help-card {
-    background: #fff;
-    border-radius: 0.5rem;
-    box-shadow: 0 1px 4px rgba(0,0,0,.08);
-    padding: 2rem 2.5rem;
-    margin: 2rem auto 4rem;
-    max-width: 860px;
-  }
-  h1 { color: var(--aop-primary); margin-bottom: 0.25rem; font-size: 1.75rem; }
-  h1 + p { color: #6b7280; font-size: 0.95rem; margin-bottom: 1.75rem; }
-  h2 {
-    margin-top: 2.5rem;
-    padding-bottom: 0.4rem;
-    border-bottom: 2px solid #ede9fe;
-    color: var(--aop-primary-hover);
-    font-size: 1.2rem;
-  }
-  h3 { margin-top: 1.75rem; font-size: 1rem; color: #374151; }
-  table { width: 100%; margin-bottom: 1.25rem; font-size: 0.875rem; border-collapse: collapse; }
-  thead th {
-    background: #f3f4f6;
-    border-bottom: 2px solid #dee2e6;
-    padding: 0.5rem 0.75rem;
-    font-weight: 600;
-    color: #374151;
-  }
-  tbody td { padding: 0.45rem 0.75rem; border-bottom: 1px solid #f0f0f0; vertical-align: top; }
-  tbody tr:hover td { background: #f9f9ff; }
-  code {
-    background: #ede9fe;
-    color: var(--aop-primary-hover);
-    padding: .1em .4em;
-    border-radius: 3px;
-    font-size: .875em;
-  }
-  pre {
-    background: #f3f4f6;
-    padding: 1rem 1.25rem;
-    border-radius: 6px;
-    overflow-x: auto;
-    border-left: 3px solid var(--aop-primary);
-  }
-  pre code { background: none; padding: 0; color: inherit; font-size: .85em; }
-  a { color: var(--aop-primary); }
-  a:hover { color: var(--aop-primary-hover); }
-  blockquote {
-    border-left: 3px solid var(--aop-primary-border);
-    margin: 1rem 0;
-    padding: 0.5rem 1rem;
-    background: #f9f9ff;
-    color: #374151;
-    font-style: italic;
-  }
-  blockquote p { margin: 0.25rem 0; }
-  .aop-footer {
-    background: #f8f9fa;
-    border-top: 1px solid #dee2e6;
-    padding: 0.75rem 1.5rem;
-    font-size: 0.8rem;
-    color: #6b7280;
-  }
-  .aop-footer a { color: #6b7280; }
-  .aop-footer a:hover { color: var(--aop-primary); }
+  <style>/* The look shared by the app and the help pages, and with the AOPMapper curation app: ink on a
+   pale bench, white paper, one yellow marker. scripts/build-help.mjs puts this file into
+   public/help.html and public/mcp.html. */
+
+/* ── Fonts, served from here (SIL Open Font License) ── */
+@font-face {
+  font-family: 'Figtree Variable';
+  font-weight: 300 900;
+  font-display: swap;
+  src: url('./assets/fonts/figtree-latin-ext-wght-normal.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+20A0-20AB, U+20AD-20C0, U+2113;
+}
+@font-face {
+  font-family: 'Figtree Variable';
+  font-weight: 300 900;
+  font-display: swap;
+  src: url('./assets/fonts/figtree-latin-wght-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Source Serif 4 Variable';
+  font-weight: 200 900;
+  font-display: swap;
+  src: url('./assets/fonts/source-serif-4-latin-wght-normal.woff2') format('woff2');
+}
+
+/* ── Colours, and Bootstrap told to use them ────────── */
+:root {
+  --ink: #26255e;
+  --soft-ink: #5f6088;
+  --brand: #4f46e5;              /* from the logo */
+  --bench: #f0f1f8;
+  --paper: #fff;
+  --rule: #d6d7e8;
+  --marker: #ffe45e;
+  --yes: #0b7a55;
+  --no: #c23b22;
+  --serif: 'Source Serif 4 Variable', Georgia, serif;
+
+  --bs-body-font-family: 'Figtree Variable', system-ui, sans-serif;
+  --bs-body-color: var(--ink);
+  --bs-body-color-rgb: 38, 37, 94;
+  --bs-body-bg: var(--bench);
+  --bs-border-color: var(--rule);
+  --bs-secondary-color: var(--soft-ink);
+  --bs-link-color-rgb: 38, 37, 94;
+  --bs-link-hover-color-rgb: 79, 70, 229;
+  --bs-code-color: var(--ink);
+}
+body { line-height: 1.5; }
+a { text-underline-offset: 3px; }
+h1, h2, h3 { letter-spacing: -.015em; text-wrap: balance; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+code { background: var(--bench); border-radius: .3rem; padding: .1em .35em; }
+
+/* ── Header and footer ──────────────────────────────── */
+.aop-header {
+  background: var(--paper);
+  border-bottom: 2px solid var(--rule);
+  padding: .45rem 1.25rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .3rem 1.4rem;
+}
+.aop-header img, .aop-header svg { height: 34px; width: auto; display: block; }
+.aop-header nav { margin-left: auto; display: flex; flex-wrap: wrap; gap: .3rem 1.4rem; font-weight: 600; }
+.aop-header nav a { text-decoration: none; }
+.aop-header nav a:hover { text-decoration: underline; text-decoration-thickness: 2px; }
+.aop-footer {
+  border-top: 2px solid var(--rule);
+  padding: 1rem 1.25rem;
+  font-size: .875rem;
+  color: var(--soft-ink);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: .3rem 1.4rem;
+}
+
+/* ── Help page ── */
+.help-card { max-width: 52rem; margin: 0 auto; padding: 2.5rem 1.25rem 4rem; }
+h1 { font-size: clamp(1.9rem, 6vw, 2.8rem); line-height: 1.08; font-weight: 750; letter-spacing: -.025em; margin-bottom: .6rem; }
+h1 + p { font-size: 1.1rem; margin-bottom: 1.75rem; }
+h2 { font-size: 1.5rem; font-weight: 700; margin-top: 2.8rem; padding-top: 1.1rem; border-top: 2px solid var(--rule); }
+h3 { font-size: 1.1rem; font-weight: 700; margin-top: 1.75rem; }
+hr { display: none; }
+table { width: 100%; margin: 1rem 0 1.5rem; border-collapse: collapse; }
+th, td { padding: .55rem 1.2rem .55rem 0; border-top: 2px solid var(--rule); vertical-align: top; overflow-wrap: anywhere; }
+thead th { border-top: 0; font-weight: 600; color: var(--soft-ink); }
+code { background: var(--paper); overflow-wrap: anywhere; }
+@media (max-width: 40rem) { table { display: block; overflow-x: auto; } td { min-width: 6rem; } }
+pre { background: var(--paper); border-radius: 1rem; padding: 1.1rem 1.3rem; overflow-x: auto; }
+pre code { padding: 0; }
+blockquote { background: var(--paper); border-left: 6px solid var(--marker); padding: .8rem 1rem; margin: 1rem 0; }
+blockquote p { margin: 0; }
+blockquote p + p { margin-top: .5rem; }
 </style>
 </head>
 <body>
@@ -146,28 +139,26 @@
   </metadata>
 </svg>
 </a>
-    <h1>AOP Mapper</h1>
-    <nav class="nav-links">
+    <nav>
       
-    <a href="./">← Back to AOP Mapper</a>
-    <a href="./mcp.html"><i class="fa fa-robot me-1"></i>MCP / AI Assistants</a>
+    <a href="./">Back to AOP Mapper</a>
+    <a href="./mcp.html">AI assistants</a>
   
     </nav>
   </header>
 
-  <div class="container-fluid px-3">
-    <div class="help-card">
-      <h1>AOP Mapper User Guide</h1>
+  <main class="help-card">
+    <h1>AOP Mapper User Guide</h1>
 <p><strong>AOP Mapper</strong> URL: <a href="https://aop.adma.ai">https://aop.adma.ai/</a></p>
 <h2>Overview</h2>
 <p>The AOP Mapper is an interactive web tool for exploring and querying the <a href="https://aopwiki.org">AOP-Wiki</a> knowledge base. It enables users to search, filter, and visualise relationships among all AOP-Wiki object types: Adverse Outcome Pathways (AOPs), Molecular Initiating Events (MIEs), Key Events (KEs), Key Event Relationships (KERs), Key Event Components (biological objects, processes, and actions), Adverse Outcomes (AOs), chemicals, stressors, assays, and taxonomy applicability entries.</p>
 <h3>Implementation</h3>
-<p>AOP Mapper is a React single-page application that queries an <a href="https://solr.apache.org/">Apache Solr</a> index built from the AOP-Wiki XML export (version <strong>{{aop_version}}</strong>), available at <a href="https://aopwiki.org/downloads">https://aopwiki.org/downloads</a>. The index is built by a separate Python preprocessing pipeline.</p>
+<p>AOP Mapper is a React single-page application that queries an <a href="https://solr.apache.org/">Apache Solr</a> index built from the AOP-Wiki XML export (version <strong>2026-07-01</strong>), available at <a href="https://aopwiki.org/downloads">https://aopwiki.org/downloads</a>. The index is built by a separate Python preprocessing pipeline.</p>
 <p>Search state is fully encoded in the browser URL, so any query can be bookmarked or shared as a link. Loading a URL with query parameters automatically executes the search.</p>
 <hr>
 <h2>Search Form</h2>
-<p>The search form at the top of the page is organised in four rows.</p>
-<h3>Row 1 — Free text, ID, and graph traversal</h3>
+<p>The search form at the top of the page has the main search, the result types, and the filters, which are folded until you open <strong>Filters</strong>.</p>
+<h3>Free text, ID, and graph traversal</h3>
 <table>
 <thead>
 <tr>
@@ -191,13 +182,10 @@
 <td><strong>AOP Wiki Search</strong></td>
 <td>Executes the search with all current form values.</td>
 </tr>
-<tr>
-<td><strong>💬</strong></td>
-<td>Opens the feedback form.</td>
-</tr>
 </tbody></table>
-<h3>Row 2 — Key Event filters</h3>
-<p>All fields in this row use autocomplete: type at least two characters to see suggestions, then select from the dropdown. Selecting a value adds it as a filter (<code>AND</code> clause) to the query.</p>
+<h3>Filters</h3>
+<p>Click <strong>Filters</strong> to open them. All of them use autocomplete: type at least two characters to see suggestions, then select from the dropdown. Each value is added as a filter (<code>AND</code> clause) to the next search. The filters in use are listed in yellow under the form, also when the filters are folded; click × to remove one, then search again.</p>
+<h4>Key Event</h4>
 <table>
 <thead>
 <tr>
@@ -237,7 +225,7 @@
 <td>Cell type associated with the KE (e.g. <em>hepatocyte</em>, <em>macrophage</em>).</td>
 </tr>
 </tbody></table>
-<h3>Row 3 — Additional filters</h3>
+<h4>Pathway, chemical, publication</h4>
 <table>
 <thead>
 <tr>
@@ -262,11 +250,6 @@
 <td>Filter AOPs by a specific Adverse Outcome. Type a KE title or ID (e.g. <code>KE1458</code>).</td>
 </tr>
 <tr>
-<td><strong>Measurement Methodology</strong></td>
-<td><code>attr_assays</code></td>
-<td>Assay or measurement method associated with a key event (e.g. <code>DAPI</code>, <code>ELISA</code>).</td>
-</tr>
-<tr>
 <td><strong>Chemical name/CAS RN</strong></td>
 <td><code>casrn_s</code></td>
 <td>Chemical name or CAS registry number of a stressor (e.g. <code>134098-61-6</code>).</td>
@@ -277,12 +260,67 @@
 <td>Filter to items citing a specific publication by DOI (e.g. <code>10.3389/ftox.2021.653386</code>).</td>
 </tr>
 </tbody></table>
-<h3>Row 4 — Result types</h3>
-<p>Checkboxes to restrict results to one or more object types. <strong>All</strong> selects every type; <strong>None</strong> clears all.</p>
+<h4>Assay</h4>
 <table>
 <thead>
 <tr>
-<th>Checkbox</th>
+<th>Field</th>
+<th>Solr field</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Measurement Methodology</strong></td>
+<td><code>attr_assays</code></td>
+<td>Assay or measurement method associated with a key event (e.g. <code>DAPI</code>, <code>ELISA</code>).</td>
+</tr>
+<tr>
+<td><strong>Technique</strong></td>
+<td><code>technique_id_s</code></td>
+<td>One consolidated measurement method, used across many Key Events (e.g. <em>ELISA</em>).</td>
+</tr>
+<tr>
+<td><strong>Method Type</strong></td>
+<td><code>method_type_s</code></td>
+<td>How the assay was performed: <code>in_vitro</code>, <code>in_vivo</code>, <code>ex_vivo</code>, or <code>in_silico</code>.</td>
+</tr>
+<tr>
+<td><strong>Guideline</strong></td>
+<td><code>guideline_s</code></td>
+<td>Formal test guideline the assay follows, if any (e.g. <code>OECD TG 487</code>).</td>
+</tr>
+<tr>
+<td><strong>Throughput</strong></td>
+<td><code>throughput_s</code></td>
+<td>Throughput of the assay (e.g. <em>medium</em>).</td>
+</tr>
+<tr>
+<td><strong>Endpoint Direction</strong></td>
+<td><code>endpoint_direction_s</code></td>
+<td>Direction of change that is measured (e.g. <em>increase</em>).</td>
+</tr>
+<tr>
+<td><strong>Species</strong></td>
+<td><code>species_ss</code></td>
+<td>Species the assay is done in or on (e.g. <em>human</em>).</td>
+</tr>
+<tr>
+<td><strong>Organ/Tissue</strong></td>
+<td><code>organ_tissue_ss</code></td>
+<td>Organ or tissue used in the assay (e.g. <em>lung</em>).</td>
+</tr>
+<tr>
+<td><strong>Cell Types</strong></td>
+<td><code>cell_types_ss</code></td>
+<td>Cell types used in the assay (e.g. <em>macrophages</em>).</td>
+</tr>
+</tbody></table>
+<h3>Result types</h3>
+<p>Click a type to switch it on or off, and so restrict results to one or more object types. <strong>All</strong> selects every type; <strong>None</strong> clears all.</p>
+<table>
+<thead>
+<tr>
+<th>Type</th>
 <th><code>type_s</code> value</th>
 <th>Description</th>
 </tr>
@@ -308,9 +346,14 @@
 <td>Stressor (physical or chemical agent)</td>
 </tr>
 <tr>
-<td>Assay</td>
-<td><code>assay</code></td>
-<td>Measurement methodology extracted from KE descriptions</td>
+<td>Assay Technique</td>
+<td><code>assay_technique</code></td>
+<td>One consolidated measurement method (e.g. <em>ELISA</em>), which may be used across many Key Events</td>
+</tr>
+<tr>
+<td>KE Assay</td>
+<td><code>ke_assay</code></td>
+<td>One specific measurement of a Key Event by a technique — endpoint, direction, species, evidence</td>
 </tr>
 <tr>
 <td>Bio process</td>
@@ -387,7 +430,7 @@
 <tr>
 <td><code>AOP extended</code></td>
 <td>Both</td>
-<td>As <code>AOP graph</code> plus a depth-1 graph traversal, adding bio event triples, assays, and chemicals associated with those KEs.</td>
+<td>As <code>AOP graph</code> plus a depth-1 graph traversal, adding bio event triples, assay techniques and their KE measurements, and chemicals associated with those KEs.</td>
 </tr>
 <tr>
 <td><code>MIE by AOP</code></td>
@@ -415,7 +458,7 @@
 <td>Returns the 10 most chemically similar documents to the query compound using a molecular fingerprint vector index. Requires the query to resolve to a compound with a stored fingerprint.</td>
 </tr>
 </tbody></table>
-<p><strong>Tip:</strong> Combine <code>ID = AOP144</code> with <code>Graph = AOP graph</code> to retrieve the complete pathway for AOP144. Add <code>Graph = AOP extended</code> to also see its associated assays and chemicals.</p>
+<p><strong>Tip:</strong> Combine <code>ID = AOP144</code> with <code>Graph = AOP graph</code> to retrieve the complete pathway for AOP144. Add <code>Graph = AOP extended</code> to also see its associated assay techniques/measurements and chemicals.</p>
 <hr>
 <h2>Results Tab</h2>
 <p>The default tab shows a paginated results table.</p>
@@ -425,10 +468,11 @@
 <li><strong>Columns</strong> — table columns are auto-hidden when empty. Use the <strong>Columns</strong> button to toggle visibility.</li>
 <li><strong>Sort</strong> — click any column header to sort; click again to reverse.</li>
 <li><strong>Pagination</strong> — select 10, 25, or 50 rows per page.</li>
-<li><strong>Row click</strong> — opens the <strong>Detail Panel</strong> on the right (see below).</li>
+<li><strong>Row click</strong> — opens the <strong>Detail Panel</strong> on the right (see below). On a narrow screen it opens over the page.</li>
+<li><strong>Long lists</strong> — a cell with many references or links scrolls.</li>
 </ul>
 <h3>Facet Sidebar</h3>
-<p>When results contain mixed object types, a facet sidebar appears on the left showing the count for each <code>type_s</code>. Click a type to toggle it in the active type filter. This is equivalent to checking/unchecking the corresponding <strong>Result type</strong> checkbox.</p>
+<p>When results contain mixed object types, a facet sidebar appears on the left (above the table on a phone) showing the count for each <code>type_s</code>. Click a type to toggle it in the active type filter. This is equivalent to checking/unchecking the corresponding <strong>Result type</strong> checkbox.</p>
 <h3>Detail Panel</h3>
 <p>Clicking a result row opens a detail panel showing all available metadata for that object:</p>
 <ul>
@@ -436,16 +480,28 @@
 <li>Biological organisation level, organ, cell type</li>
 <li>Upstream and downstream linked IDs — each with a 🔍 button to re-run the search for that ID</li>
 <li>MIEs and Adverse Outcomes (for AOPs)</li>
-<li>Associated assays</li>
+<li>Associated assay names (<code>attr_assays</code>), plus their endpoints and method types on the KE itself</li>
+<li>For an <strong>Assay Technique</strong>: consolidated name, synonyms, method type, throughput, ontology terms, and the Key Events it measures</li>
+<li>For a <strong>KE assay</strong>: measured endpoint, direction, species, cell types, organ/tissue, guideline, ontology terms, and the verbatim source-text evidence it was extracted from</li>
 <li>Chemical name and CAS RN (for chemicals)</li>
 <li>DOI references as clickable <code>https://doi.org/…</code> links</li>
 <li>OECD status and project</li>
 <li>Point of contact</li>
 </ul>
+<h3>Extracted vs curated content</h3>
+<p>Assay records and some biological-event triples in this index are produced by large
+language models reading the AOP-Wiki text — they are not curated AOP-Wiki content.
+Where a record carries a <strong>Provenance</strong>, <strong>Model support</strong>, or <strong>Extracted by</strong> field,
+those describe how many independent models produced the same record and which ones —
+agreement is a signal of plausibility, not curatorial confirmation. Treat these fields
+as you would any automatically extracted candidate: useful for discovery, not a
+substitute for the underlying evidence, which is why <code>ke_assay</code> records also carry the
+verbatim text span(s) they were extracted from.</p>
 <hr>
 <h2>View &amp; Download Tab (Network Graph)</h2>
 <p>Switching to this tab renders a force-directed network graph of the current results using <a href="https://visjs.github.io/vis-network/docs/network/">vis-network</a>.</p>
 <h3>Node colours by type</h3>
+<p>The same colours mark the type in the results table, the facets and the detail panel.</p>
 <table>
 <thead>
 <tr>
@@ -454,20 +510,20 @@
 </tr>
 </thead>
 <tbody><tr>
-<td>Blue</td>
+<td>Periwinkle</td>
 <td>AOP</td>
 </tr>
 <tr>
-<td>Amber</td>
-<td>KE (intermediate)</td>
+<td>Yellow</td>
+<td>KE</td>
 </tr>
 <tr>
-<td>Cyan</td>
-<td>KE root (no upstream KE — likely MIE in context)</td>
+<td>Turquoise</td>
+<td>KE that is a Molecular Initiating Event (graph only)</td>
 </tr>
 <tr>
-<td>Orange</td>
-<td>KE leaf (no downstream KE — likely AO in context)</td>
+<td>Coral</td>
+<td>KE that is an Adverse Outcome (graph only)</td>
 </tr>
 <tr>
 <td>Green</td>
@@ -478,12 +534,36 @@
 <td>Chemical</td>
 </tr>
 <tr>
-<td>Purple</td>
-<td>Assay</td>
+<td>Light purple</td>
+<td>Assay Technique</td>
 </tr>
 <tr>
-<td>Slate</td>
+<td>Purple</td>
+<td>KE Assay</td>
+</tr>
+<tr>
+<td>Grey-blue</td>
 <td>Bio event triple</td>
+</tr>
+<tr>
+<td>Blue</td>
+<td>Bio process</td>
+</tr>
+<tr>
+<td>Pale blue</td>
+<td>Bio object</td>
+</tr>
+<tr>
+<td>Magenta</td>
+<td>Bio action</td>
+</tr>
+<tr>
+<td>Tan</td>
+<td>Taxonomy</td>
+</tr>
+<tr>
+<td>Light grey</td>
+<td>KER</td>
 </tr>
 </tbody></table>
 <h3>Interactions</h3>
@@ -498,7 +578,7 @@
 <p>The <strong>Download CSV</strong> button exports all result documents as a CSV file. Multi-value fields are joined with <code>|</code>. The graph is capped at <strong>500 nodes</strong> for rendering performance; the CSV always contains all results regardless of this cap.</p>
 <hr>
 <h2>Example Queries Tab</h2>
-<p>Click any tag to load a pre-built example into the search form. Then click <strong>AOP Wiki Search</strong> to run it. Examples cover common use cases including AOP graph retrieval, nanotoxicology stressor queries, assay-to-pathway mapping, OECD status filtering, and literature DOI searches.</p>
+<p>Click any example to run it; it also fills in the search form. The same examples are shown when you open AOP Mapper without a search. Examples cover common use cases including AOP graph retrieval, nanotoxicology stressor queries, assay-to-pathway mapping, in-vitro/OECD-guideline assay filtering, OECD status filtering, and literature DOI searches.</p>
 <hr>
 <h2>Debug Info Tab</h2>
 <p>Shows the exact Solr query string sent for the last search, including the full <code>q</code> parameter after graph traversal expansion. Also includes a generated <strong>Python</strong> code snippet using <code>requests</code> that you can copy and run to reproduce the query programmatically.</p>
@@ -562,6 +642,14 @@
 <td>Measurement Methodology = <code>DAPI</code>, Graph = <code>Upstream (ALL)</code>, types = KE + AOP</td>
 </tr>
 <tr>
+<td>Which KEs have an in vitro assay</td>
+<td>Method Type = <code>in_vitro</code>, types = KE + KE Assay</td>
+</tr>
+<tr>
+<td>Which KEs have an OECD-guideline assay</td>
+<td>Guideline = an OECD TG value, types = KE + KE Assay</td>
+</tr>
+<tr>
 <td>AOPs endorsed by OECD</td>
 <td>Free text = <code>oecd_status_t:(WPHA/WNT Endorsed)</code>, types = AOP</td>
 </tr>
@@ -587,11 +675,9 @@
 <p>AOP Mapper is funded by the European Union&#39;s H2020 programme under grants <a href="https://www.harmless-project.eu/">953183 HARMLESS</a> and <a href="https://polyrisk.science/">964766 POLYRISK</a> &amp; Horizon Europe <a href="https://phantastic-project.eu/">101130073 PHANTASTIC</a></p>
 <p>For questions or feedback: <a href="mailto:support@ideaconsult.net">support@ideaconsult.net</a> or use the <strong>💬</strong> feedback link in the search form.</p>
 
-    </div>
-  </div>
+  </main>
 
   <footer class="aop-footer">
-    <div class="d-flex flex-wrap justify-content-between gap-2">
       <span>
         Funded by the European Union's H2020 under
         <a href="https://www.harmless-project.eu/" target="_blank" rel="noreferrer">953183 HARMLESS</a>
@@ -602,7 +688,6 @@
         
       </span>
       <a href="mailto:support@ideaconsult.net">support@ideaconsult.net</a>
-    </div>
   </footer>
 
 </body>
